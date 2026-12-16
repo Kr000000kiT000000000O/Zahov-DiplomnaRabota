@@ -3,20 +3,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    @if (ViewContext.RouteData.Values["area"]?.ToString() == "Identity")
-    {
-        <link rel="stylesheet" href="~/Identity/lib/bootstrap/dist/css/bootstrap.min.css" />
-    }
-    <title>@ViewData["Title"] – BikeStore</title>
+    <title>@ViewData["Title"] – Байкстор</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header>
         <nav class="nav container" aria-label="Основна навигация">
-            <a asp-controller="Home" asp-action="Index" class="logo">BIKE<span>STORE</span></a>
+            <a asp-controller="Home" asp-action="Index" class="logo">БАЙК<span>СТОР</span></a>
             <div class="navlinks">
                 <a asp-controller="Bicycles" asp-action="Index">Каталог</a>
-                <a asp-controller="Rentals" asp-action="Index">Наемане</a>
+                <a asp-controller="Rentals" asp-action="Index">Под наем</a>
                 <a asp-controller="Orders" asp-action="Index">Поръчки и наеми</a>
                 @if (User.IsInRole("Admin") || User.IsInRole("Employee"))
                 {
@@ -26,14 +22,14 @@
             <div class="authlinks">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
                         <button class="linkbutton" type="submit">Изход</button>
                     </form>
                 }
                 else
                 {
-                    <a asp-area="Identity" asp-page="/Account/Login">Вход</a>
-                    <a asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+                    <a asp-controller="Account" asp-action="Login">Вход</a>
+                    <a asp-controller="Account" asp-action="Register">Регистрация</a>
                 }
             </div>
         </nav>
@@ -41,7 +37,7 @@
     <main class="container">
         @if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
         @RenderBody()</main>
-    <footer class="container footer">BikeStore · Дипломен проект · Етап 2</footer>
+    <footer class="container footer">Байкстор · Демонстрационен магазин · Снимките и цените са примерни.</footer>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

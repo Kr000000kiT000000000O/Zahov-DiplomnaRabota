@@ -1,7 +1,7 @@
 @model Bicycle
 @{ ViewData["Title"] = Model.Id == 0 ? "Нов модел" : "Редакция на модел"; }
 <h1>@ViewData["Title"]</h1>
-<form class="box" asp-action="Save" asp-route-id="@Model.Id" method="post">
+<form novalidate class="box" asp-action="Save" asp-route-id="@Model.Id" method="post">
     <div asp-validation-summary="All"></div>
     <label>Марка <input asp-for="Brand" required /></label>
     <label>Модел <input asp-for="Name" required /></label>

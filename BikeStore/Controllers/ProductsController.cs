@@ -26,6 +26,7 @@ public sealed class ProductsController(ApplicationDbContext db, InventoryService
         if (id == 0) return await Editor(new Bicycle());
         var bike = await db.Bicycles.FindAsync(id);
         if (bike is null) return NotFound();
+        bike.Description = bike.Description?.StartsWith("Примерен ") == true ? bike.Story() : bike.Description;
         return await Editor(bike);
     }
 

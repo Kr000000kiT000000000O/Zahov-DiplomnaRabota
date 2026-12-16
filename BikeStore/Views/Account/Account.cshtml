@@ -1,0 +1,37 @@
+@{
+    bool register = ViewData["Register"] is true;
+    ViewData["Title"] = register ? "Регистрация" : "Вход";
+    var destination = ViewData["ReturnUrl"] as string;
+}
+<section class="account">
+    <div class="scenic">
+        <p class="kicker">БАЙКСТОР / ПРОФИЛ</p>
+        <h2>Пътят е твой.</h2>
+        <p>Поръчвай велосипеди, резервирай за избрани дати и следи заявките си на едно място.</p>
+    </div>
+    <div class="sheet">
+        <h1>@(register ? "Създай профил" : "Добре дошъл отново")</h1>
+        <p>@(register ? "Вече имаш профил?" : "За първи път си тук?")
+            <a asp-action="@(register ? "Login" : "Register")" asp-route-returnUrl="@destination">@(register ? "Влез тук" : "Регистрирай се")</a>
+        </p>
+        <form method="post" asp-action="@(register ? "Register" : "Login")" asp-route-returnUrl="@destination" novalidate>
+            <div class="errors" role="alert" asp-validation-summary="All"></div>
+            <label>Имейл адрес
+                @Html.TextBox("Input.Email", null, new { type = "email", autocomplete = "email", placeholder = "ime@example.bg", required = "required" })
+            </label>
+            <label>Парола
+                <input type="password" name="Input.Password" autocomplete="@(register ? "new-password" : "current-password")" required />
+            </label>
+            @if (register)
+            {
+                <small>Поне 8 знака, главна и малка латинска буква, цифра и специален знак.</small>
+                <label>Потвърди паролата<input type="password" name="Input.ConfirmPassword" autocomplete="new-password" required /></label>
+            }
+            else
+            {
+                <label class="tick"><input type="checkbox" name="Input.RememberMe" value="true" /> Запомни ме</label>
+            }
+            <button class="btn">@(register ? "Създай профил" : "Влез") <span>→</span></button>
+        </form>
+    </div>
+</section>

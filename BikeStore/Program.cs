@@ -11,7 +11,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
-builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
     options.Password.RequiredLength = 8;
@@ -19,12 +19,22 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = true;
 })
-.AddRoles<IdentityRole>()
+.AddDefaultTokenProviders()
 .AddClaimsPrincipalFactory<StoreClaimsFactory>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+builder.Services.AddControllersWithViews(options =>
+{
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Попълни задължителното поле.");
+    messages.SetAttemptedValueIsInvalidAccessor((_, _) => "Провери въведената стойност.");
+    messages.SetValueIsInvalidAccessor(_ => "Невалидна стойност.");
+    messages.SetValueMustBeANumberAccessor(_ => "Въведи число.");
+});
+builder.Services.ConfigureApplicationCookie(o => {
+    o.LoginPath = "/Identity/Account/Login";
+    o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+});
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<IBicycleCatalogService, BicycleCatalogService>();
 builder.Services.AddScoped<IRentalPricingService, RentalPricingService>();
@@ -43,7 +53,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
-app.MapRazorPages();
 
 using (var scope = app.Services.CreateScope())
 {

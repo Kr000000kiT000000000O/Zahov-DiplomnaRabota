@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace BikeStore.Controllers;
 public sealed class HomeController : Controller
 {
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index([FromServices] BikeStore.Services.IBicycleCatalogService catalog) =>
+        View(await catalog.SearchAsync(null, null, HttpContext.RequestAborted));
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() => View(new ErrorViewModel
     {

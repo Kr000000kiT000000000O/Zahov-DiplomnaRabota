@@ -1,0 +1,14 @@
+@model Bicycle
+@{ bool rent = ViewData["Rent"] is true; }
+<a class="card" asp-controller="Bicycles" asp-action="Details" asp-route-id="@Model.Id">
+    <img src="@Model.Photo()" alt="@Model.Category.Name · @Model.Name" loading="lazy" />
+    <div class="info">
+        <div class="tag">@Model.Category.Name · @(Model.StockQuantity > 0 ? Model.StockQuantity + " бр." : "Изчерпан")</div>
+        <h3>@Model.Name</h3>
+        <p>@Model.Story()</p>
+        <div class="bottom">
+            <strong>@((rent ? Model.DailyRentalPrice : Model.SalePrice).ToString("0.##")) € @(rent ? "/ ден" : "")</strong>
+            <span>Детайли →</span>
+        </div>
+    </div>
+</a>

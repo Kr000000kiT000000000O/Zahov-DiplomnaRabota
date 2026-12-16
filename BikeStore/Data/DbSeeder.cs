@@ -44,7 +44,7 @@ public static class DbSeeder
         {
             var admin = await userManager.FindByEmailAsync(email);
             if (admin is not null && !await userManager.IsInRoleAsync(admin, "Admin"))
-                throw new InvalidOperationException("Use an unused email for the initial administrator.");
+                throw new InvalidOperationException("Избери свободен имейл за първия администратор.");
             if (admin is null)
             {
                 admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };

@@ -1,15 +1,9 @@
-@model IReadOnlyList<BikeStore.Models.Bicycle>
-@{ ViewData["Title"] = "Наемане"; }
-<div class="page-title"><p class="eyebrow">BIKESTORE / НАЕМ</p><h1>Велосипеди под наем</h1><p>Избрани модели с примерни дневни цени.</p></div>
+@model IReadOnlyList<Bicycle>
+@{ ViewData["Title"] = "Под наем"; ViewData["Rent"] = true; }
+<div class="page-title"><p class="eyebrow">ОТ 1 ДО 30 ДНИ</p>
+<h1>Велосипеди под наем</h1>
+<p>Избери модел и дати. Денят на връщане не се таксува.</p></div>
 <div class="cards">
-@foreach (var bicycle in Model)
-{
-    <article class="product">
-        <div class="product-visual" aria-hidden="true">🚲</div>
-        <h2>@bicycle.Brand @bicycle.Name</h2>
-        <p class="price">@bicycle.DailyRentalPrice.ToString("N2") € / ден</p>
-        <a asp-controller="Bicycles" asp-action="Details" asp-route-id="@bicycle.Id">Детайли →</a>
-    </article>
-}
+@foreach (var bike in Model) { <partial name="_Bike" model="bike" /> }
 </div>
-<p class="small">Изберете модел, за да заявите наем от 1 до 30 дни.</p>
+@if (Model.Count == 0) { <p>В момента няма свободни велосипеди.</p> }
