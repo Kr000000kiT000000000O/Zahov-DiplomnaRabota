@@ -38,6 +38,29 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
+        // Add the collection once to the demo catalogue, including existing installations.
+        if (!await db.Categories.AnyAsync(c => c.Name == "Туристически") &&
+            await db.Bicycles.AnyAsync(b => b.Brand == "DemoBike"))
+        {
+            var cityCategory = await db.Categories.SingleOrDefaultAsync(c => c.Name == "Градски");
+            var roadCategory = await db.Categories.SingleOrDefaultAsync(c => c.Name == "Шосейни");
+            if (cityCategory != null && roadCategory != null)
+            {
+                var touring = new Category { Name = "Туристически", Description = "За дълги преходи с багаж" };
+                db.Bicycles.AddRange(
+                    new Bicycle { Name = "Витоша", Brand = "Байкстор", Category = touring,
+                        SalePrice = 1180m, DailyRentalPrice = 32m, StockQuantity = 3, CanBeRented = true,
+                        ImageUrl = "pass", Description = "За уикенд с багаж и нощувка по пътя. Чантите по рамката оставят гърба свободен, а широките гуми са удобни при преход от асфалт към чакъл." },
+                    new Bicycle { Name = "Искър", Brand = "Байкстор", Category = cityCategory,
+                        SalePrice = 540m, DailyRentalPrice = 16m, StockQuantity = 6, CanBeRented = true,
+                        ImageUrl = "metro", Description = "Лесно ще го познаеш по оранжевите капли и синята рамка. Подходящ за кратки градски отсечки, сутрешно каране до работа и разходки по равни алеи." },
+                    new Bicycle { Name = "Спринт", Brand = "Байкстор", Category = roadCategory,
+                        SalePrice = 1590m, DailyRentalPrice = 42m, StockQuantity = 2, CanBeRented = false,
+                        ImageUrl = "sprint", Description = "Шосеен модел в матово черно за бързи групови карания. Ниската позиция на кормилото помага да поддържаш стегната стойка по дългите прави участъци." });
+                await db.SaveChangesAsync();
+            }
+        }
+
         var email = config["Bootstrapping:AdminEmail"];
         var password = config["Bootstrapping:AdminPassword"];
         if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password))

@@ -14,7 +14,12 @@ public sealed class BicycleCatalogService : IBicycleCatalogService
         if (!string.IsNullOrWhiteSpace(search))
         {
             string keyword = search.Trim();
-            query = query.Where(x => x.Name.Contains(keyword) || x.Brand.Contains(keyword));
+            var aliases = BikePresentation.Names
+                .Where(x => x.Value.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                .Select(x => x.Key).ToArray();
+            bool demo = "Демобайк".Contains(keyword, StringComparison.OrdinalIgnoreCase);
+            query = query.Where(x => x.Name.Contains(keyword) || x.Brand.Contains(keyword)
+                || aliases.Contains(x.Name) || (demo && x.Brand == "DemoBike"));
         }
         if (categoryId.HasValue)
             query = query.Where(x => x.CategoryId == categoryId.Value);

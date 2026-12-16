@@ -2,7 +2,21 @@ namespace BikeStore.Models;
 
 public static class BikePresentation
 {
-    public static string Photo(this Bicycle b) => "/images/" + (b.Name switch
+    public static readonly Dictionary<string, string> Names = new()
+    {
+        ["City Move"] = "Градски ритъм", ["Trail 29"] = "Пътека 29", ["Road Speed"] = "Шосе"
+    };
+    public static string Label(this Bicycle b) => Names.GetValueOrDefault(b.Name, b.Name);
+    public static string Maker(this Bicycle b) => b.Brand == "DemoBike" ? "Демобайк" : b.Brand;
+    public static readonly Dictionary<string, string> Photos = new()
+    {
+        ["trail"] = "Планински велосипед в гората", ["road"] = "Шосеен велосипед на дървен фон",
+        ["city"] = "Бял градски велосипед", ["metro"] = "Син велосипед с оранжеви капли",
+        ["sprint"] = "Черен шосеен велосипед", ["pass"] = "Туристически велосипед с багаж",
+        ["default"] = "Велосипед на тъмен фон"
+    };
+    public static string Photo(this Bicycle b) => "/images/" +
+        (b.ImageUrl != null && Photos.ContainsKey(b.ImageUrl) ? b.ImageUrl : b.Name switch
     {
         "City Move" => "city",
         "Trail 29" => "trail",

@@ -6,11 +6,11 @@
 <section class="account">
     <div class="scenic">
         <p class="kicker">БАЙКСТОР / ПРОФИЛ</p>
-        <h2>Пътят е твой.</h2>
+        <h2>Твоите маршрути.</h2>
         <p>Поръчвай велосипеди, резервирай за избрани дати и следи заявките си на едно място.</p>
     </div>
     <div class="sheet">
-        <h1>@(register ? "Създай профил" : "Добре дошъл отново")</h1>
+        <h1>@(register ? "Създай профил" : "Вход в профила")</h1>
         <p>@(register ? "Вече имаш профил?" : "За първи път си тук?")
             <a asp-action="@(register ? "Login" : "Register")" asp-route-returnUrl="@destination">@(register ? "Влез тук" : "Регистрирай се")</a>
         </p>

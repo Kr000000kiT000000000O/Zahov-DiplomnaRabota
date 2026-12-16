@@ -1,14 +1,59 @@
 @model IReadOnlyList<Bicycle>
-@{ ViewData["Title"] = "Начало"; }
-<section class="hero">
-    <p class="kicker">ВЕЛОСИПЕДИ ЗА ПОКУПКА И ПОД НАЕМ</p>
-    <h1>Накъде<br />ще караш?</h1>
-    <div class="actions">
-        <a class="btn lime" href="/Bicycles">Виж каталога →</a>
-        <a class="btn glass" href="/Rentals">Наеми велосипед</a>
+@{
+    ViewData["Title"] = "Начало";
+    var groups = Model.GroupBy(b => b.Category.Name).OrderBy(g => g.Key).ToList();
+}
+<section class="hero" aria-label="Маршрути">
+    <div aria-live="polite">
+        <p class="kicker" id="terrain">ПЛАНИНСКИ ВЕЛОСИПЕДИ</p>
+        <h1 id="headline">Поеми по<br />пътеката.</h1>
+        <div class="actions">
+            <a class="btn lime" id="explore" asp-controller="Bicycles" asp-action="Index"
+               asp-route-categoryId="@(Model.FirstOrDefault(b => b.Category.Name == "Планински")?.CategoryId)">Виж моделите →</a>
+            <a class="btn glass" href="/Rentals">Наеми велосипед</a>
+        </div>
+    </div>
+    <div class="switcher">
+        <button type="button" aria-label="Предишен маршрут" id="back">←</button>
+        <span id="counter">01 / 03</span>
+        <button type="button" aria-label="Следващ маршрут" id="forward">→</button>
     </div>
 </section>
+<nav class="terrain" aria-label="Избери терен">
+    @foreach (var group in groups)
+    {
+        <a asp-controller="Bicycles" asp-action="Index" asp-route-categoryId="@group.First().CategoryId" data-terrain="@group.Key">
+            <img src="@group.First().Photo()" alt="" />
+            <span>@group.Key</span><span aria-hidden="true">→</span>
+        </a>
+    }
+</nav>
 <div class="section"><h2>Избери велосипед</h2><a href="/Bicycles">Всички модели →</a></div>
 <div class="cards">
-@foreach (var bike in Model.Take(3)) { <partial name="_Bike" model="bike" /> }
+@foreach (var bike in Model) { <partial name="_Bike" model="bike" /> }
 </div>
+<section class="rent-banner">
+    <p class="kicker">ПОД НАЕМ · 1–30 ДНИ</p>
+    <h2>Колело за уикенда?</h2>
+    <p>Избери модел и дати, за да видиш цената. Денят на връщане е безплатен.</p>
+    <a class="btn lime" href="/Rentals">Виж свободните модели →</a>
+</section>
+<script>
+    const slides = [
+        ['Планински', 'Поеми по', 'пътеката.', 'ride'],
+        ['Туристически', 'По-далеч', 'от града.', 'hill'],
+        ['Шосейни', 'Влез в', 'ритъм.', 'race']
+    ];
+    let current = 0;
+    function changeSlide(direction) {
+        current = (current + direction + slides.length) % slides.length;
+        const [type, first, second, image] = slides[current];
+        document.querySelector('.hero').style.setProperty('--cover', "url('/images/" + image + ".webp')");
+        document.querySelector('#headline').replaceChildren(first, document.createElement('br'), second);
+        document.querySelector('#terrain').textContent = type + ' велосипеди';
+        document.querySelector('#explore').href = document.querySelector('[data-terrain="' + type + '"]')?.href || '/Bicycles';
+        document.querySelector('#counter').textContent = '0' + (current + 1) + ' / 03';
+    }
+    document.querySelector('#back').onclick = () => changeSlide(-1);
+    document.querySelector('#forward').onclick = () => changeSlide(1);
+</script>

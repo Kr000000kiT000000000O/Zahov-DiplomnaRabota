@@ -11,7 +11,7 @@
 {
     <article class="box">
         <strong>№@order.Id · @order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy") · @sales[(int)order.Status]</strong>
-        @foreach (var item in order.Items) { <div>@item.Bicycle.Name · @item.Quantity × @item.UnitPrice.ToString("N2") €</div> }
+        @foreach (var item in order.Items) { <div>@item.Bicycle.Label() · @item.Quantity × @item.UnitPrice.ToString("N2") €</div> }
         <strong>Общо @order.TotalAmount.ToString("N2") €</strong>
         @if (Model.Staff && (int)order.Status < 2)
         {
@@ -27,7 +27,7 @@
 @foreach (var r in Model.Rentals)
 {
     <article class="box">
-        <strong>№@r.Id · @r.Bicycle.Name · @bookings[(int)r.Status]</strong>
+        <strong>№@r.Id · @r.Bicycle.Label() · @bookings[(int)r.Status]</strong>
         <div>@r.StartDate.ToString("dd.MM.yyyy") – @r.EndDate.ToString("dd.MM.yyyy")</div>
         <strong>Общо @r.TotalPrice.ToString("N2") €</strong>
         @if (Model.Staff && (int)r.Status < 3)

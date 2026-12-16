@@ -26,6 +26,8 @@ public sealed class ProductsController(ApplicationDbContext db, InventoryService
         if (id == 0) return await Editor(new Bicycle());
         var bike = await db.Bicycles.FindAsync(id);
         if (bike is null) return NotFound();
+        bike.Name = bike.Label();
+        bike.Brand = bike.Maker();
         bike.Description = bike.Description?.StartsWith("Примерен ") == true ? bike.Story() : bike.Description;
         return await Editor(bike);
     }
@@ -36,15 +38,22 @@ public sealed class ProductsController(ApplicationDbContext db, InventoryService
         await using var tx = await db.Database.BeginTransactionAsync();
         var bike = id == 0 ? new Bicycle() : await stock.LockBike(id);
         if (bike is null) return NotFound();
+        string oldName = bike.Name, oldBrand = bike.Brand;
+        string displayName = bike.Label(), displayBrand = bike.Maker();
         await TryUpdateModelAsync(bike, "", b => b.Name, b => b.Brand, b => b.CategoryId,
             b => b.Description, b => b.SalePrice, b => b.DailyRentalPrice,
-            b => b.StockQuantity, b => b.CanBeRented);
+            b => b.StockQuantity, b => b.CanBeRented, b => b.ImageUrl);
+        if (bike.ImageUrl != null && !BikePresentation.Photos.ContainsKey(bike.ImageUrl))
+            ModelState.AddModelError("", "Избери снимка от списъка.");
         ModelState.Remove(nameof(Bicycle.Category));
         if (!await db.Categories.AnyAsync(c => c.Id == bike.CategoryId))
             ModelState.AddModelError("", "Изберете съществуваща категория.");
         if (id != 0 && bike.StockQuantity < await stock.Reserved(id, DateTime.Today, DateTime.MaxValue))
             ModelState.AddModelError("", "Има повече резервирани бройки от въведената наличност.");
         if (!ModelState.IsValid) return await Editor(bike);
+        // Preserve the original catalogue identifiers when only prices or stock change.
+        if (id != 0 && bike.Name == displayName) bike.Name = oldName;
+        if (id != 0 && bike.Brand == displayBrand) bike.Brand = oldBrand;
         if (id == 0) db.Bicycles.Add(bike);
         await db.SaveChangesAsync();
         await tx.CommitAsync();

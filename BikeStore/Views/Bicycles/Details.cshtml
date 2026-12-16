@@ -1,10 +1,10 @@
 @model BikeStore.Models.Bicycle
-@{ ViewData["Title"] = Model.Name; }
+@{ ViewData["Title"] = Model.Label(); }
 <div class="detail">
-    <img class="detail-image" src="@Model.Photo()" alt="@Model.Name" />
+    <img class="detail-image" src="@Model.Photo()" alt="@Model.Label()" />
     <div>
-        <p class="eyebrow">@Model.Category.Name · @Model.Brand</p>
-        <h1>@Model.Name</h1>
+        <p class="eyebrow">@Model.Category.Name · @Model.Maker()</p>
+        <h1>@Model.Label()</h1>
         <p>@Model.Story()</p>
         <h2>@Model.SalePrice.ToString("0.##") €</h2>
         @if (Model.CanBeRented) { <p>Под наем за <strong>@Model.DailyRentalPrice.ToString("0.##") € на ден</strong></p> }
