@@ -10,7 +10,41 @@
         <p><strong>Цена за наем на ден:</strong> @Model.DailyRentalPrice.ToString("N2") €</p>
         <p><strong>Наличност:</strong> @Model.StockQuantity бр.</p>
         <p><strong>Отдава се под наем:</strong> @(Model.CanBeRented ? "Да" : "Не")</p>
-        <p class="small">Формите за покупка и резервация ще бъдат добавени в следващия етап.</p>
+        @if (Model.StockQuantity < 1)
+        {
+            <p>В момента няма наличност.</p>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path.ToString()">Вход за поръчка или наем</a>
+        }
+        else
+        {
+            <form class="box" method="post" asp-controller="Checkout" asp-action="Buy" asp-route-id="@Model.Id">
+                <label>Бройки <input name="quantity" type="number" min="1" max="@Math.Min(Model.StockQuantity,10000)" value="1" required /></label>
+                <button class="btn">Поръчай</button>
+            </form>
+            @if (Model.CanBeRented)
+            {
+                <form class="box" method="post" asp-controller="Checkout" asp-action="Rent" asp-route-id="@Model.Id">
+                    <p>Наем за 1–30 дни. Денят на връщане не се таксува.</p>
+                    <label>Вземане <input type="date" name="start" min="@DateTime.Today.ToString("yyyy-MM-dd")" required /></label>
+                    <label>Връщане <input type="date" name="end" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></label>
+                    <output id="estimate" data-rate="@Model.DailyRentalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"></output>
+                    <button class="btn">Заяви наем</button>
+                </form>
+                <script>
+                    const estimate = document.getElementById('estimate');
+                    const form = estimate.closest('form');
+                    form.addEventListener('input', () => {
+                        const days = (form.elements.end.valueAsNumber - form.elements.start.valueAsNumber) / 86400000;
+                        estimate.textContent = days >= 1 && days <= 30
+                            ? 'Общо ' + (days * Number(estimate.dataset.rate)).toFixed(2) + ' €'
+                            : 'Изберете валиден период.';
+                    });
+                </script>
+            }
+        }
         <a asp-action="Index">← Обратно към каталога</a>
     </div>
 </div>

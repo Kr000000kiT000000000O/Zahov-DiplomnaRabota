@@ -3,6 +3,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    @if (ViewContext.RouteData.Values["area"]?.ToString() == "Identity")
+    {
+        <link rel="stylesheet" href="~/Identity/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
     <title>@ViewData["Title"] – BikeStore</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -13,7 +17,7 @@
             <div class="navlinks">
                 <a asp-controller="Bicycles" asp-action="Index">Каталог</a>
                 <a asp-controller="Rentals" asp-action="Index">Наемане</a>
-                <a asp-controller="Orders" asp-action="Index">Моите поръчки</a>
+                <a asp-controller="Orders" asp-action="Index">Поръчки и наеми</a>
                 @if (User.IsInRole("Admin") || User.IsInRole("Employee"))
                 {
                     <a asp-controller="Admin" asp-action="Index">Служебен панел</a>
@@ -34,8 +38,10 @@
             </div>
         </nav>
     </header>
-    <main class="container">@RenderBody()</main>
-    <footer class="container footer">BikeStore · Дипломен проект · Етап 1</footer>
+    <main class="container">
+        @if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
+        @RenderBody()</main>
+    <footer class="container footer">BikeStore · Дипломен проект · Етап 2</footer>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

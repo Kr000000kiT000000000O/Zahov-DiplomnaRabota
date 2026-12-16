@@ -4,6 +4,7 @@ using BikeStore.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Missing DefaultConnection connection string.");
@@ -19,10 +20,12 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireUppercase = true;
 })
 .AddRoles<IdentityRole>()
+.AddClaimsPrincipalFactory<StoreClaimsFactory>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<IBicycleCatalogService, BicycleCatalogService>();
 builder.Services.AddScoped<IRentalPricingService, RentalPricingService>();
 

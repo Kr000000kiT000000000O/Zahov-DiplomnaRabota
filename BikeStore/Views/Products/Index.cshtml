@@ -1,0 +1,14 @@
+@model List<Bicycle>
+@{ ViewData["Title"] = "Управление на модели"; }
+<h1>Модели</h1>
+<a class="btn" asp-action="Edit">Добави модел</a>
+@foreach (var b in Model)
+{
+    <article class="box">
+        <strong>@b.Brand @b.Name · @b.StockQuantity бр.</strong>
+        <a asp-action="Edit" asp-route-id="@b.Id">Редактирай</a>
+        <form asp-action="Delete" asp-route-id="@b.Id" method="post" onsubmit="return confirm('Да изтрия ли този модел?')">
+            <button type="submit" class="linkbutton">Изтрий</button>
+        </form>
+    </article>
+}

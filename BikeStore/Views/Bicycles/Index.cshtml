@@ -4,6 +4,7 @@
 <form method="get" class="searchbar">
     <label for="search">Търси модел или марка</label>
     <input id="search" name="search" type="search" value="@searchTerm" placeholder="Напр. DemoBike" />
+    @Html.DropDownList("categoryId", ViewData["Categories"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList, "Всички категории", new { aria_label = "Категория" })
     <button class="btn" type="submit">Търси</button>
 </form>
 <div class="cards">

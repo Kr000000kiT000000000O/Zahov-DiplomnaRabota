@@ -1,17 +1,42 @@
-@model IReadOnlyList<BikeStore.Models.Order>
-@{ ViewData["Title"] = "Поръчки"; }
-<div class="page-title"><p class="eyebrow">ПРОФИЛ</p><h1>Поръчки</h1></div>
-@if(Model.Count == 0)
-{
-    <p>Все още няма поръчки. Създаването на поръчки е планирано за следващ етап.</p>
+@model History
+@{
+    ViewData["Title"] = "Поръчки и наеми";
+    string[] sales = { "Нова", "Обработва се", "Завършена", "Отменена" };
+    string[] bookings = { "Чака одобрение", "Одобрен", "Активен", "Върнат", "Отменен" };
 }
-else
+<div class="page-title"><p class="eyebrow">@(Model.Staff ? "СЛУЖЕБЕН ПАНЕЛ" : "МОЯТ ПРОФИЛ")</p><h1>Поръчки и наеми</h1></div>
+<h2>Покупки</h2>
+@if (Model.Orders.Count == 0) { <p>Все още няма покупки.</p> }
+@foreach (var order in Model.Orders)
 {
-    <table class="data"><thead><tr><th>№</th><th>Дата</th><th>Статус</th><th>Сума</th></tr></thead><tbody>
-    @foreach (var order in Model)
-    {
-        <tr><td>@order.Id</td><td>@order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</td>
-        <td>@order.Status</td><td>@order.TotalAmount.ToString("N2") €</td></tr>
-    }
-    </tbody></table>
+    <article class="box">
+        <strong>№@order.Id · @order.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy") · @sales[(int)order.Status]</strong>
+        @foreach (var item in order.Items) { <div>@item.Bicycle.Name · @item.Quantity × @item.UnitPrice.ToString("N2") €</div> }
+        <strong>Общо @order.TotalAmount.ToString("N2") €</strong>
+        @if (Model.Staff && (int)order.Status < 2)
+        {
+            <form method="post" asp-action="Advance" asp-route-id="@order.Id">
+                <input type="hidden" name="expected" value="@((int)order.Status)" />
+                <button class="btn">@(order.Status == OrderStatus.New ? "Обработи" : "Завърши")</button>
+            </form>
+        }
+    </article>
+}
+<h2>Наеми</h2>
+@if (Model.Rentals.Count == 0) { <p>Все още няма резервации.</p> }
+@foreach (var r in Model.Rentals)
+{
+    <article class="box">
+        <strong>№@r.Id · @r.Bicycle.Name · @bookings[(int)r.Status]</strong>
+        <div>@r.StartDate.ToString("dd.MM.yyyy") – @r.EndDate.ToString("dd.MM.yyyy")</div>
+        <strong>Общо @r.TotalPrice.ToString("N2") €</strong>
+        @if (Model.Staff && (int)r.Status < 3)
+        {
+            <form method="post" asp-action="Advance" asp-route-id="@r.Id">
+                <input type="hidden" name="rental" value="true" />
+                <input type="hidden" name="expected" value="@((int)r.Status)" />
+                <button class="btn">@(r.Status == RentalStatus.Pending ? "Одобри" : r.Status == RentalStatus.Approved ? "Предай" : "Приеми обратно")</button>
+            </form>
+        }
+    </article>
 }

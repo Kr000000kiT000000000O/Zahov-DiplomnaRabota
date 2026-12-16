@@ -1,0 +1,16 @@
+@model Bicycle
+@{ ViewData["Title"] = Model.Id == 0 ? "Нов модел" : "Редакция на модел"; }
+<h1>@ViewData["Title"]</h1>
+<form class="box" asp-action="Save" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="All"></div>
+    <label>Марка <input asp-for="Brand" required /></label>
+    <label>Модел <input asp-for="Name" required /></label>
+    <label>Категория <select asp-for="CategoryId" asp-items="ViewBag.Categories"></select></label>
+    <label>Описание <textarea asp-for="Description"></textarea></label>
+    <label>Продажна цена (€) <input asp-for="SalePrice" type="number" step="0.01" min="0.01" required /></label>
+    <label>Дневен наем (€) <input asp-for="DailyRentalPrice" type="number" step="0.01" min="0.01" required /></label>
+    <label>Наличност <input asp-for="StockQuantity" min="0" required /></label>
+    <label><input asp-for="CanBeRented" /> Отдава се под наем</label>
+    <button class="btn">Запази</button>
+    <a asp-action="Index">Отказ</a>
+</form>

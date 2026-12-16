@@ -5,4 +5,7 @@
     <article class="feature"><span>Поръчки</span><h2>@ViewData["OrderCount"]</h2></article>
     <article class="feature"><span>Резервации</span><h2>@ViewData["RentalCount"]</h2></article>
 </div>
-<p class="small">Начална версия: статистика и контрол на достъпа. CRUD управлението предстои.</p>
+<div class="actions">
+    <a class="btn" asp-controller="Orders" asp-action="Index">Обработи заявки</a>
+    @if (User.IsInRole("Admin")) { <a class="btn" asp-controller="Products" asp-action="Index">Управление на модели</a> }
+</div>

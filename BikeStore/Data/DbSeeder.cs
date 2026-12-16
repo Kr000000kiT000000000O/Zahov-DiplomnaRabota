@@ -43,6 +43,8 @@ public static class DbSeeder
         if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password))
         {
             var admin = await userManager.FindByEmailAsync(email);
+            if (admin is not null && !await userManager.IsInRoleAsync(admin, "Admin"))
+                throw new InvalidOperationException("Use an unused email for the initial administrator.");
             if (admin is null)
             {
                 admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
