@@ -1,3 +1,5 @@
+@inject BikeStore.Services.ShoppingCart Cart
+@{ var count = Cart.Read().Values.Sum(); }
 <!doctype html>
 <html lang="bg">
 <head>
@@ -19,19 +21,43 @@
                     <a asp-controller="Admin" asp-action="Index">Служебен панел</a>
                 }
             </div>
-            <div class="authlinks">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button class="linkbutton" type="submit">Изход</button>
-                    </form>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login">Вход</a>
-                    <a asp-controller="Account" asp-action="Register">Регистрация</a>
-                }
+            <div class="tools">
+                <details id="profile">
+                    <summary class="round" aria-label="Моят профил" title="Моят профил">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+                    </summary>
+                    <div class="profile-menu">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <strong>@User.Identity.Name</strong>
+                            <a href="/Orders">Поръчки и наеми</a>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Employee")) { <a href="/Admin">Служебен панел</a> }
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button class="linkbutton">Изход</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login">Вход</a>
+                            <a asp-controller="Account" asp-action="Register">Регистрация</a>
+                        }
+                    </div>
+                </details>
+                <a class="round cart-icon" href="/Cart" aria-label="Количка, @count бр." title="Количка">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 13h11l3-10H6"/><circle cx="10" cy="20" r="1.25"/><circle cx="18" cy="20" r="1.25"/></svg>
+                    <span>@count</span>
+                </a>
             </div>
+            <script>
+                const profileMenu = document.getElementById('profile');
+                document.addEventListener('click', e => { if (!profileMenu.contains(e.target)) profileMenu.open = false; });
+                document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape' && profileMenu.open) {
+                        profileMenu.open = false;
+                        profileMenu.querySelector('summary').focus();
+                    }
+                });
+            </script>
         </nav>
     </header>
     <main class="container">

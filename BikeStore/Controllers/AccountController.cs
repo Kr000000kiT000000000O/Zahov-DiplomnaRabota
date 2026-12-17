@@ -60,6 +60,7 @@ public sealed class AccountController(UserManager<ApplicationUser> users,
     public async Task<IActionResult> Logout()
     {
         await signIn.SignOutAsync();
+        HttpContext.Session.Clear();
         return RedirectToAction("Index", "Home");
     }
 

@@ -3,7 +3,7 @@
 <a class="card" asp-controller="Bicycles" asp-action="Details" asp-route-id="@Model.Id">
     <div class="picture">
         <img src="@Model.Photo()" alt="@Model.Category.Name · @Model.Label()" loading="lazy" />
-        <span class="stock">@(Model.StockQuantity > 0 ? Model.StockQuantity + " бр. налични" : "Изчерпан")</span>
+        <span class="stock @(Model.StockQuantity < 1 ? "soon" : "")">@(Model.StockQuantity > 0 ? Model.StockQuantity + " бр. налични" : "Очаква се скоро")</span>
     </div>
     <div class="info">
         <div class="tag">@Model.Category.Name</div>

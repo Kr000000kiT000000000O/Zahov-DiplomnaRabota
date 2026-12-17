@@ -8,22 +8,28 @@
         <p>@Model.Story()</p>
         <h2>@Model.SalePrice.ToString("0.##") €</h2>
         @if (Model.CanBeRented) { <p>Под наем за <strong>@Model.DailyRentalPrice.ToString("0.##") € на ден</strong></p> }
-        <p>Наличност: @Model.StockQuantity бр.</p>
         @if (Model.StockQuantity < 1)
         {
-            <p>В момента няма наличност.</p>
-        }
-        else if (User.Identity?.IsAuthenticated != true)
-        {
-            <a class="btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path.ToString()">Влез в профила си</a>
+            <p><strong class="soon">Очаква се скоро</strong></p>
         }
         else
         {
-            <form novalidate class="box" method="post" asp-controller="Checkout" asp-action="Buy" asp-route-id="@Model.Id">
+            <p>Наличност: @Model.StockQuantity бр.</p>
+            <form class="box" method="post" asp-controller="Cart" asp-action="Add" asp-route-id="@Model.Id">
                 <label>Бройки <input name="quantity" type="number" min="1" max="@Math.Min(Model.StockQuantity,10000)" value="1" required /></label>
-                <button class="btn">Поръчай</button>
+                <div class="actions">
+                    <button class="btn">Добави в количката</button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <button class="linkbutton" asp-controller="Checkout" asp-action="Buy" asp-route-id="@Model.Id">Купи сега</button>
+                    }
+                </div>
             </form>
-            @if (Model.CanBeRented)
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path.ToString()">Влез в профила си</a>
+            }
+            else if (Model.CanBeRented)
             {
                 <form novalidate class="box" method="post" asp-controller="Checkout" asp-action="Rent" asp-route-id="@Model.Id">
                     <p>Наем за 1–30 дни. Денят на връщане не се таксува.</p>

@@ -4,7 +4,7 @@
     var groups = Model.GroupBy(b => b.Category.Name).OrderBy(g => g.Key).ToList();
 }
 <section class="hero" aria-label="Маршрути">
-    <div aria-live="polite">
+    <div aria-live="off">
         <p class="kicker" id="terrain">ПЛАНИНСКИ ВЕЛОСИПЕДИ</p>
         <h1 id="headline">Поеми по<br />пътеката.</h1>
         <div class="actions">
@@ -15,6 +15,7 @@
     </div>
     <div class="switcher">
         <button type="button" aria-label="Предишен маршрут" id="back">←</button>
+        <button type="button" id="autoplay" aria-label="Пауза">Ⅱ</button>
         <span id="counter">01 / 03</span>
         <button type="button" aria-label="Следващ маршрут" id="forward">→</button>
     </div>
@@ -54,6 +55,23 @@
         document.querySelector('#explore').href = document.querySelector('[data-terrain="' + type + '"]')?.href || '/Bicycles';
         document.querySelector('#counter').textContent = '0' + (current + 1) + ' / 03';
     }
-    document.querySelector('#back').onclick = () => changeSlide(-1);
-    document.querySelector('#forward').onclick = () => changeSlide(1);
+    const toggle = document.querySelector('#autoplay');
+    const hero = document.querySelector('.hero');
+    let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+    function schedule() {
+        clearInterval(timer);
+        toggle.textContent = running ? 'Ⅱ' : '▶';
+        toggle.title = running ? 'Пауза' : 'Автоматична смяна';
+        toggle.setAttribute('aria-label', toggle.title);
+        if (running && !document.hidden)
+            timer = setInterval(() => changeSlide(1), 5000);
+    }
+    toggle.onclick = () => { running = !running; schedule(); };
+    document.querySelector('#back').onclick = () => { changeSlide(-1); schedule(); };
+    document.querySelector('#forward').onclick = () => { changeSlide(1); schedule(); };
+    document.addEventListener('visibilitychange', schedule);
+    hero.querySelector('.actions').addEventListener('focusin', () => clearInterval(timer));
+    hero.querySelector('.actions').addEventListener('focusout', schedule);
+    schedule();
 </script>

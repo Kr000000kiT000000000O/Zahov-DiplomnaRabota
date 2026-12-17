@@ -35,6 +35,14 @@ builder.Services.ConfigureApplicationCookie(o => {
     o.LoginPath = "/Identity/Account/Login";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o => {
+    o.IdleTimeout = TimeSpan.FromHours(2);
+    o.Cookie.HttpOnly = true;
+    o.Cookie.IsEssential = true;
+});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ShoppingCart>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<IBicycleCatalogService, BicycleCatalogService>();
 builder.Services.AddScoped<IRentalPricingService, RentalPricingService>();
@@ -49,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
