@@ -14,6 +14,16 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "Admin": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "BIKESTORE_FIRST_ADMIN": "1"
+      },
+      "applicationUrl": "https://localhost:7041;http://localhost:5041",
+      "launchUrl": "Admin"
     }
   },
   "iisSettings": {

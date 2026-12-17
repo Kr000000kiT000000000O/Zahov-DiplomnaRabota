@@ -57,5 +57,7 @@ app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Inde
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    if (app.Environment.IsDevelopment() && Environment.GetEnvironmentVariable("BIKESTORE_FIRST_ADMIN") == "1")
+        await FirstAdmin.ConfigureAsync(scope.ServiceProvider);
 }
 await app.RunAsync();
